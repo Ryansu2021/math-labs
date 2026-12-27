@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數學實驗室總入口｜圖形變換・摺紙解題</title>
+<style>
+:root{--ink:#1B2430;--ink2:#4A5563;--paper:#F1F2EE;--fn:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);font-family:var(--fn);color:var(--ink)}
+main{position:absolute;left:0;top:0;transform-origin:0 0;padding:26px 34px 22px;visibility:hidden}
+header{display:flex;align-items:center;gap:22px;margin-bottom:24px}
+#mas{width:130px;height:148px;cursor:pointer;flex:none}
+h1{font-size:56px;letter-spacing:6px;margin:0;font-weight:900;line-height:1.15}
+.bub{position:relative;display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 20px;font-size:26px;font-weight:700;line-height:1.45;margin-top:12px}
+.bub::before{content:"";position:absolute;left:-17px;top:18px;border-style:solid;border-color:transparent var(--ink) transparent transparent;border-width:10px 17px 10px 0}
+.bub::after{content:"";position:absolute;left:-11px;top:21px;border-style:solid;border-color:transparent #fff transparent transparent;border-width:7px 12px 7px 0}
+.grid{display:grid;gap:26px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.pic .emoji{font-size:120px;line-height:1}
+a.tile{display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--c);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+a.tile:hover,a.tile:focus{transform:translate(-3px,-3px);box-shadow:11px 11px 0 var(--c);outline:none}
+a.tile:active{transform:translate(5px,5px);box-shadow:3px 3px 0 var(--c)}
+.pic{position:relative;background:var(--bg);border-bottom:3px solid var(--ink);height:230px;display:flex;align-items:center;justify-content:center}
+.pic svg{height:200px;width:auto;max-width:92%}
+.no{position:absolute;left:14px;top:12px;background:var(--c);color:#fff;font-weight:900;font-size:26px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.grp{position:absolute;right:12px;top:12px;background:#fff;border:2px solid var(--ink);font-size:19px;font-weight:700;padding:3px 10px}
+.txt{padding:16px 22px 20px}
+.txt{min-width:0;overflow:hidden}
+.txt h2{white-space:nowrap;gap:14px;margin:0 0 12px;font-size:44px;letter-spacing:4px;font-weight:900;display:flex;align-items:center;justify-content:space-between}
+.txt h2 .go{font-size:30px;color:var(--c)}
+.ty{display:flex;flex-wrap:wrap;gap:10px}
+.ty span{white-space:nowrap;font-size:26px;font-weight:700;padding:5px 14px;background:var(--bg);border-left:6px solid var(--c);line-height:1.35}
+.more{margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:20px}
+.more b{color:var(--ink2)}
+.more a{color:var(--ink);text-decoration:none;border:2px solid var(--ink);background:#fff;padding:6px 14px;font-weight:700}
+.more a:hover{background:#FEF3C7}
+.more .by{margin-left:auto;color:var(--ink2);font-size:18px}
+body.land a.tile{flex-direction:row}
+body.land .pic{width:38%;flex:none;height:auto;min-height:250px;border-bottom:0;border-right:3px solid var(--ink)}
+body.land .pic svg{height:auto;width:100%;max-width:none;margin-top:26px}
+body.land .pic .emoji{font-size:96px;margin-top:20px}
+body.land .txt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 20px}
+body.land .ty{flex-direction:column;align-items:flex-start}
+body.land .grp{left:12px;right:auto;top:auto;bottom:10px;font-size:17px}
+</style></head><body><main>
+<header>
+<canvas id="mas" width="260" height="296" title="點我換一句話"></canvas>
+<div>
+<h1>數學實驗室總入口</h1>
+<div class="bub" id="bub">嗨！我是小梅斯。點一張大卡片，走進實驗室！</div>
+</div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="more"><b>其他資源</b>
+<a href="圖形變換實驗室/構造三角形實驗室/構造三角形學習單.docx">📝 構造三角形學習單</a>
+<span class="by">蘇恭弘。數學王子。台南市忠孝國中製作</span></div>
+</main>
+<script>
+// 橘子吉祥物：程式繪製版（向量，可任意縮放）
+// drawMascot(ctx, cx, cy, size, t, opt)
+//   cx,cy = 身體圓心；size = 身體直徑(px)；t = 秒（眨眼/搖擺/彈跳）
+//   opt.talk = true 時嘴巴開合（配合旁白）；opt.wave = true 揮右手
+function drawMascot(ctx,cx,cy,size,t,opt){
+  opt=opt||{};
+  const k=size/236;             // 原稿身體直徑 236
+  const bob=Math.sin(t*3)*4*k;  // 輕微上下彈跳
+  ctx.save();ctx.translate(cx,cy);ctx.scale(k,k);
+  // 影子
+  ctx.fillStyle='rgba(120,110,100,.25)';
+  ctx.beginPath();ctx.ellipse(0,132,104-bob/k*2,11,0,0,7);ctx.fill();
+  ctx.translate(0,bob/k);
+  const OR='#ee7e3a',ORD='#c75a1f',BR='#9e471f',CR='#fff4e7';
+  // 腳
+  ctx.fillStyle=BR;
+  [[-46,118],[46,118]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,33,16,0,0,7);ctx.fill();});
+  // 手
+  const wave=opt.wave?Math.sin(t*8)*0.35:0;
+  [[-1,0],[1,wave]].forEach(([sd,w])=>{
+    ctx.save();ctx.translate(sd*114,8);ctx.rotate(-sd*0.38+(sd>0?-w:0));
+    ctx.fillStyle=OR;ctx.strokeStyle=ORD;ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(0,30,15,40,0,0,7);ctx.fill();ctx.stroke();ctx.restore();
+  });
+  // 莖、葉、花
+  const sw=Math.sin(t*2)*0.08;
+  ctx.save();ctx.translate(0,-112);ctx.rotate(sw);
+  ctx.strokeStyle='#4caf50';ctx.lineWidth=8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-2,-28,5,-55);ctx.stroke();
+  ctx.fillStyle='#4caf50';ctx.beginPath();ctx.moveTo(4,-30);
+  ctx.quadraticCurveTo(22,-48,40,-34);ctx.quadraticCurveTo(22,-22,4,-30);ctx.fill();
+  ctx.translate(6,-72);ctx.rotate(Math.PI/4+Math.sin(t*1.5)*0.15);
+  ctx.fillStyle='#f0ac24';
+  for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.ellipse(0,-10,7,11,0,0,7);ctx.fill();}
+  ctx.fillStyle='#f7c75a';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();
+  ctx.restore();
+  // 身體
+  ctx.fillStyle=OR;ctx.strokeStyle=ORD;ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,0,118,0,7);ctx.fill();ctx.stroke();
+  // 臉
+  ctx.fillStyle=CR;ctx.beginPath();ctx.ellipse(0,-2,86,74,0,0,7);ctx.fill();
+  // 腮紅
+  ctx.fillStyle='rgba(245,150,160,.75)';
+  [[-64,14],[64,14]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,15,9,0,0,7);ctx.fill();});
+  // 眉
+  ctx.strokeStyle='#3a2a22';ctx.lineWidth=4;ctx.lineCap='round';
+  [[-36,-58],[36,-58]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y+16,18,-2.5,-0.64);ctx.stroke();});
+  // 眼（約每 3.2 秒眨一次）
+  const bl=(t%3.2)>3.05?0.12:1;
+  [-35,35].forEach(x=>{
+    ctx.save();ctx.translate(x,-16);ctx.scale(1,bl);
+    ctx.fillStyle='#fff';ctx.strokeStyle='#2a1d18';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(0,0,20,22,0,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#2a1d18';ctx.beginPath();ctx.arc(0,2,13,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-4,4.5,0,7);ctx.fill();
+    ctx.restore();
+  });
+  // 嘴
+  ctx.strokeStyle='#2a1d18';ctx.lineWidth=4;
+  if(opt.talk){const o=Math.abs(Math.sin(t*14))*9+2;
+    ctx.fillStyle='#b8473a';ctx.beginPath();ctx.ellipse(0,24,13,o,0,0,7);ctx.fill();}
+  else{ctx.beginPath();ctx.arc(0,-6,30,0.95,Math.PI-0.95);ctx.stroke();}
+  ctx.restore();
+}
+
+/* ════════════════════════════════════════════════════════════
+   ★ 實驗室清單 ★  之後要加新的實驗室，只要在這裡加一筆 { … }，
+   首頁會自動排版、編號、縮放，不必動其他程式。
+   name  ：卡片大標題（建議 4～5 個字）
+   href  ：網頁位置（相對於這個總入口檔案）
+   group ：右上角小標籤，例如「圖形變換」「摺紙」「代數」
+   color ：主色；bg：插圖區淡底色
+   types ：這間實驗室的題型，2～3 個短句
+   say   ：滑鼠移到卡片上時，小梅斯說的話
+   pic   ：插圖。可放 <svg viewBox="0 0 220 160">…</svg>，
+           也可以只放一個 emoji，例如 pic:"📐"
+   ════════════════════════════════════════════════════════════ */
+const LABS=[
+ {name:"旋轉還原", href:"圖形變換實驗室/旋轉還原實驗室.html", group:"圖形變換", color:"#C2410C", bg:"#FFF1E8", types:["坐標上的旋轉", "找旋轉中心、旋轉角", "轉一轉疊合看全等"], say:"旋轉：繞一個點轉，圖形大小形狀都不變。", pic:"<svg viewBox=\"0 0 220 160\"><path d=\"M110 120 L170 120 L170 80 Z\" fill=\"#FDBA74\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M110 120 L110 60 L70 60 Z\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3\" stroke-dasharray=\"7 5\"/><path d=\"M162 66 A62 62 0 0 0 118 50\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"4\"/><path d=\"M118 50 l12 -8 l-2 14 z\" fill=\"#C2410C\"/><circle cx=\"110\" cy=\"120\" r=\"7\" fill=\"#1B2430\"/></svg>"},
+ {name:"翻轉對稱", href:"圖形變換實驗室/翻轉對稱實驗室.html", group:"圖形變換", color:"#7C3AED", bg:"#F3EEFF", types:["找對稱軸", "畫對稱點", "判斷線對稱圖形"], say:"翻轉：拿鏡子找對稱軸，對稱點到軸一樣遠。", pic:"<svg viewBox=\"0 0 220 160\"><line x1=\"110\" y1=\"12\" x2=\"110\" y2=\"150\" stroke=\"#7C3AED\" stroke-width=\"4\" stroke-dasharray=\"10 7\"/><path d=\"M95 40 L40 70 L80 130 Z\" fill=\"#C4B5FD\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M125 40 L180 70 L140 130 Z\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"3\" stroke-dasharray=\"7 5\"/><line x1=\"40\" y1=\"70\" x2=\"180\" y2=\"70\" stroke=\"#94A3B8\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"70\" r=\"5\" fill=\"#1B2430\"/><circle cx=\"180\" cy=\"70\" r=\"5\" fill=\"#7C3AED\"/></svg>"},
+ {name:"平移滑動", href:"圖形變換實驗室/平移滑動實驗室.html", group:"圖形變換", color:"#0E7490", bg:"#E6F6F9", types:["圖形平移", "拼圖、地磚", "二次函數圖形平移"], say:"平移：整個圖形朝同一個方向滑同樣的距離。", pic:"<svg viewBox=\"0 0 220 160\"><rect x=\"22\" y=\"80\" width=\"60\" height=\"50\" fill=\"#67E8F9\" stroke=\"#1B2430\" stroke-width=\"3\"/><rect x=\"132\" y=\"30\" width=\"60\" height=\"50\" fill=\"none\" stroke=\"#0E7490\" stroke-width=\"3\" stroke-dasharray=\"7 5\"/><g stroke=\"#0E7490\" stroke-width=\"4\"><line x1=\"22\" y1=\"80\" x2=\"122\" y2=\"36\"/><line x1=\"82\" y1=\"130\" x2=\"182\" y2=\"86\"/></g><path d=\"M132 30 l-15 0 l6 12 z\" fill=\"#0E7490\" transform=\"rotate(-24 132 30)\"/><path d=\"M192 80 l-15 0 l6 12 z\" fill=\"#0E7490\" transform=\"rotate(-24 192 80)\"/></svg>"},
+ {name:"生活轉動", href:"圖形變換實驗室/生活轉動實驗室.html", group:"圖形變換", color:"#15803D", bg:"#EAF7EE", types:["摩天輪、齒輪", "輪胎滾動", "走錯方向、拼桌子"], say:"生活轉動：摩天輪、齒輪、輪胎，都是旋轉。", pic:"<svg viewBox=\"0 0 220 160\"><path id=\"g1\" fill=\"#86EFAC\" stroke=\"#1B2430\" stroke-width=\"3\"/><path id=\"g2\" fill=\"#BBF7D0\" stroke=\"#1B2430\" stroke-width=\"3\"/><circle cx=\"80\" cy=\"85\" r=\"12\" fill=\"#fff\" stroke=\"#1B2430\" stroke-width=\"3\"/><circle cx=\"160\" cy=\"70\" r=\"9\" fill=\"#fff\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M30 30 A60 60 0 0 1 70 18\" fill=\"none\" stroke=\"#15803D\" stroke-width=\"4\"/><path d=\"M70 18 l-12 -6 l2 13 z\" fill=\"#15803D\"/></svg>"},
+ {name:"構造三角形", href:"圖形變換實驗室/構造三角形實驗室/構造三角形實驗室.html", group:"幾何推理", color:"#B45309", bg:"#FEF6E7", types:["只給角度和等長", "補線、翻折", "構造全等、等腰"], say:"構造三角形：卡住時補一條線，把等長的邊放進同一個三角形。", pic:"<svg viewBox=\"0 0 220 160\"><path d=\"M20 140 L200 140 L120 25 Z\" fill=\"#FCD34D\" stroke=\"#1B2430\" stroke-width=\"3\"/><line x1=\"120\" y1=\"25\" x2=\"95\" y2=\"140\" stroke=\"#B45309\" stroke-width=\"4\" stroke-dasharray=\"9 6\"/><g stroke=\"#1B2430\" stroke-width=\"3\"><line x1=\"66\" y1=\"76\" x2=\"76\" y2=\"86\"/><line x1=\"140\" y1=\"134\" x2=\"140\" y2=\"146\"/><line x1=\"146\" y1=\"134\" x2=\"146\" y2=\"146\"/><line x1=\"50\" y1=\"134\" x2=\"50\" y2=\"146\"/><line x1=\"56\" y1=\"134\" x2=\"56\" y2=\"146\"/></g><circle cx=\"95\" cy=\"140\" r=\"6\" fill=\"#B45309\"/><text x=\"104\" y=\"60\" font-size=\"26\" font-weight=\"900\" fill=\"#B45309\">?</text></svg>"},
+ {name:"摺紙解題", href:"摺紙解題實驗室.html", group:"摺紙・八上八下", color:"#DB2777", bg:"#FDEEF5", types:["摺角求長度（畢氏）", "摺出等腰、菱形", "中垂線、角平分線"], say:"摺紙：摺過去的部分和原來的一樣大，找出相等的邊和角。", pic:"<svg viewBox=\"0 0 220 160\"><path d=\"M40 20 L180 20 L180 140 L95 140 L40 85 Z\" fill=\"#F9A8D4\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M40 85 L95 140 L95 85 Z\" fill=\"#FBCFE8\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M40 85 L40 140 L95 140\" fill=\"none\" stroke=\"#DB2777\" stroke-width=\"3\" stroke-dasharray=\"7 5\"/><path d=\"M30 118 Q52 112 62 100\" fill=\"none\" stroke=\"#DB2777\" stroke-width=\"4\"/><path d=\"M62 100 l-1 14 l-11 -8 z\" fill=\"#DB2777\"/></svg>"},
+ {name:"圓的角與弧", href:"圓的角與弧實驗室/圓的角與弧實驗室.html", group:"圓・九下", color:"#1D4ED8", bg:"#EAF0FF", types:["圓心角、圓周角", "直徑對直角", "切線、弦心距"], say:"圓的角與弧：拖動圓上的點，看角和弧一起變。", pic:"<svg viewBox=\"0 0 220 160\"><circle cx=\"110\" cy=\"82\" r=\"64\" fill=\"#DBEAFE\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M56 116 A64 64 0 0 0 164 116\" fill=\"none\" stroke=\"#1D4ED8\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M56 116 L110 82 L164 116\" fill=\"none\" stroke=\"#1B2430\" stroke-width=\"3\"/><path d=\"M56 116 L92 20 L164 116\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3\"/><circle cx=\"110\" cy=\"82\" r=\"5\" fill=\"#1B2430\"/><circle cx=\"92\" cy=\"20\" r=\"9\" fill=\"#fff\" stroke=\"#C2410C\" stroke-width=\"3\"/><path d=\"M84 40 A22 22 0 0 0 103 41\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"3\"/></svg>"},
+ {name:"甲乙作法判斷", href:"甲乙作法判斷實驗室/甲乙作法判斷實驗室.html", group:"尺規作圖", color:"#0F766E", bg:"#E6F5F2", types:["圓規、直尺逐步作圖", "拖曳找反例", "判斷甲乙誰對"], say:"甲乙作法判斷：看圓規直尺一步一步畫，再拖動圖形找反例。", pic:"<svg viewBox=\"0 0 220 160\"><path d=\"M30 135 L190 135 L130 30 Z\" fill=\"#CCFBF1\" stroke=\"#1B2430\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M60 52 A70 70 0 0 1 92 40\" fill=\"none\" stroke=\"#1F4FD1\" stroke-width=\"3\"/><path d=\"M150 150 A70 70 0 0 1 172 120\" fill=\"none\" stroke=\"#1F4FD1\" stroke-width=\"3\"/><line x1=\"70\" y1=\"38\" x2=\"168\" y2=\"150\" stroke=\"#1F4FD1\" stroke-width=\"3\" stroke-dasharray=\"8 6\"/><path d=\"M118 135 A62 62 0 0 0 108 62\" fill=\"none\" stroke=\"#B42318\" stroke-width=\"3\"/><g transform=\"translate(178,24) rotate(25)\"><line x1=\"0\" y1=\"0\" x2=\"-14\" y2=\"58\" stroke=\"#B07A2A\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"0\" x2=\"14\" y2=\"58\" stroke=\"#B07A2A\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"0\" r=\"7\" fill=\"#8A5E1F\"/><path d=\"M11 52 L17 66 L18 52 Z\" fill=\"#1a1815\"/></g><text x=\"34\" y=\"30\" font-size=\"26\" font-weight=\"900\" fill=\"#1F4FD1\" font-family=\"sans-serif\">甲</text><text x=\"194\" y=\"100\" font-size=\"26\" font-weight=\"900\" fill=\"#B42318\" font-family=\"sans-serif\">乙</text></svg>"},
+ {name:"尺規作圖", href:"圖形變換實驗室/尺規作圖實驗室.html", group:"尺規作圖", color:"#0369A1", bg:"#E6F3FA", types:["正三角形到正十七邊形", "黃金矩形、五角星、月形", "不會畫看影片提示"], say:"尺規作圖：只用圓規和直尺，畫出正多邊形和黃金矩形。", pic:"<svg viewBox=\"0 0 220 160\"><circle cx=\"85\" cy=\"105\" r=\"50\" fill=\"none\" stroke=\"#7DD3FC\" stroke-width=\"3\"/><circle cx=\"135\" cy=\"105\" r=\"50\" fill=\"none\" stroke=\"#7DD3FC\" stroke-width=\"3\"/><path d=\"M85 105 L135 105 L110 61.7 Z\" fill=\"#BAE6FD\" stroke=\"#1B2430\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/><circle cx=\"85\" cy=\"105\" r=\"4.5\" fill=\"#1B2430\"/><circle cx=\"135\" cy=\"105\" r=\"4.5\" fill=\"#1B2430\"/><circle cx=\"110\" cy=\"61.7\" r=\"4.5\" fill=\"#0369A1\"/><path d=\"M170 18 L150 70 M170 18 L188 70\" stroke=\"#0369A1\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"170\" cy=\"16\" r=\"5\" fill=\"#0369A1\"/></svg>"},
+ {name:"三角形的心", href:"三角形的心實驗室/三角形的心實驗室.html", group:"三心・九上", color:"#6D28D9", bg:"#F3EEFF", types:["外心、內心、重心", "拖頂點看三心移動", "圓規直尺找三心"], say:"三角形的心：拖動頂點，看外心、內心、重心怎麼跟著動。", pic:"<svg viewBox=\"0 0 220 160\"><path d=\"M28 140 L196 140 L120 22 Z\" fill=\"#EDE9FE\" stroke=\"#1B2430\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"120\" cy=\"98\" r=\"40\" fill=\"none\" stroke=\"#B45309\" stroke-width=\"3\"/><path d=\"M120 22 L112 140 M28 140 L158 81 M196 140 L74 81\" stroke=\"#B42318\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\"/><circle cx=\"114.7\" cy=\"100.7\" r=\"6\" fill=\"#B42318\"/><circle cx=\"120\" cy=\"98\" r=\"5\" fill=\"#B45309\"/><circle cx=\"112\" cy=\"110.6\" r=\"5\" fill=\"#1F4FD1\"/><circle cx=\"120\" cy=\"22\" r=\"9\" fill=\"#fff\" stroke=\"#6D28D9\" stroke-width=\"3\"/></svg>"},
+];
+// 依清單畫卡片；欄數依實驗室數量自動決定
+const GRID=document.getElementById('grid');
+GRID.innerHTML=LABS.map((L,i)=>`<a class="tile" style="--c:${L.color};--bg:${L.bg}" href="${encodeURI(L.href)}" data-say="${L.say||''}">
+<div class="pic"><span class="no">${i+1}</span>${L.group?`<span class="grp">${L.group}</span>`:''}${/^\s*<svg/.test(L.pic||'')?L.pic:`<span class="emoji">${L.pic||'🔬'}</span>`}</div>
+<div class="txt"><h2>${L.name}<span class="go">▶</span></h2><div class="ty">${(L.types||[]).map(t=>`<span>${t}</span>`).join('')}</div></div></a>`).join('');
+// 欄數的候選：實驗室變多時，自動試 3、4、5 欄，挑字最大的排法
+function colsFor(n,land){
+  const r=a=>a.filter(c=>c<=n);
+  if(land) return n<=3?[n] : n<=6?[3] : r([3,4,5]);
+  return n<=1?[1] : n<=6?[2] : [2,3];
+}
+
+// 齒輪
+function gear(cx,cy,R,r,n,rot){let d='';for(let i=0;i<n*2;i++){const a0=(i/(n*2))*Math.PI*2+rot,a1=((i+1)/(n*2))*Math.PI*2+rot,rr=i%2?r:R;
+ d+=(i?'L':'M')+(cx+rr*Math.cos(a0)).toFixed(1)+' '+(cy+rr*Math.sin(a0)).toFixed(1)+'L'+(cx+rr*Math.cos(a1)).toFixed(1)+' '+(cy+rr*Math.sin(a1)).toFixed(1)}return d+'Z'}
+const g1=document.getElementById('g1'),g2=document.getElementById('g2');
+if(g1)g1.setAttribute('d',gear(80,85,58,46,10,0));
+if(g2)g2.setAttribute('d',gear(160,70,40,30,7,0.22));
+
+// 小梅斯
+const LINES=['嗨！我是小梅斯。點一張大卡片，走進實驗室！','第一次來？從 ① 旋轉還原開始吧！','不能動手摺、動手轉的時候，要怎麼確定答案？','每間實驗室都有語音，不需要時可以關掉喔。'];
+let li=0,talkUntil=0;const bub=document.getElementById('bub');
+function say(s){bub.textContent=s;talkUntil=performance.now()+1600}
+const cv=document.getElementById('mas'),cx=cv.getContext('2d');
+cv.onclick=()=>{li=(li+1)%LINES.length;say(LINES[li])};
+document.querySelectorAll('a.tile').forEach(a=>{a.addEventListener('mouseenter',()=>say(a.dataset.say));a.addEventListener('focus',()=>say(a.dataset.say))});
+document.querySelector('.grid').addEventListener('mouseleave',()=>say(LINES[0]));
+function loop(ts){const t=ts/1000;cx.clearRect(0,0,cv.width,cv.height);
+ drawMascot(cx,130,165,180,t,{talk:ts<talkUntil,wave:ts<talkUntil||(t%6)<1.2});requestAnimationFrame(loop)}
+say(LINES[0]);requestAnimationFrame(loop);
+
+// 整頁縮放：一頁放得下，不出現捲軸
+const M=document.querySelector('main');
+function fit(){
+  const vw=innerWidth,vh=innerHeight,land=vw/vh>=1.05;
+  document.body.className=land?'land':'port';M.style.transform='none';
+  let W=0,H=0,k=0,C=0,fb=null;
+  // 每種欄數×寬度都試排一次：字被擠出卡片的不要，剩下的挑放得最大的
+  const fits=()=>[...document.querySelectorAll('.txt h2')].every(e=>e.scrollWidth<=e.clientWidth+1)&&[...document.querySelectorAll('.ty span')].every(e=>e.getBoundingClientRect().right<=e.closest('.txt').getBoundingClientRect().right-8);
+  for(const c of colsFor(LABS.length,land)){
+    GRID.style.setProperty('--cols',c);
+    const extra=(c-(land?3:2))*480;
+    for(const w0 of land?[1300,1400,1500,1600,1700,1800,1900,2000,2150,2300,2500]:[820,900,980,1060,1140,1220,1320]){const w=w0+extra;
+      M.style.width=w+'px';const h=M.offsetHeight,kk=Math.min(vw/w,vh/h);fb=[w,h,c];
+      if(fits()&&kk>k){k=kk;W=w;H=h;C=c}}
+  }
+  if(!W){[W,H,C]=fb;k=Math.min(vw/W,vh/H)}
+  GRID.style.setProperty('--cols',C);
+  M.style.width=W+'px';k*=0.995;
+  M.style.transform=`translate(${(vw-W*k)/2}px,${(vh-H*k)/2}px) scale(${k})`;M.style.visibility='visible';
+}
+addEventListener('resize',fit);addEventListener('orientationchange',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);fit();
+</script></body></html>
