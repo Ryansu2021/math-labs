@@ -18,3 +18,9 @@
 | 10 | [三角形的心](https://ryansu2021.github.io/math-labs/%E4%B8%89%E8%A7%92%E5%BD%A2%E7%9A%84%E5%BF%83%E5%AF%A6%E9%A9%97%E5%AE%A4/%E4%B8%89%E8%A7%92%E5%BD%A2%E7%9A%84%E5%BF%83%E5%AF%A6%E9%A9%97%E5%AE%A4.html) | 外心、內心、重心；拖頂點看三心移動；圓規直尺找三心 |
 
 蘇恭弘。數學王子。台南市忠孝國中製作
+
+## 更新方式
+
+桌面的離線單檔版是原稿。線上版把語音（`voice/`）和考題原圖（`img/`）拆成獨立檔案，用到才下載；更新時執行：
+
+`python3 tools/split_media.py 離線版.html 線上版.html`
